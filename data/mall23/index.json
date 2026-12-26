@@ -1,5 +1,6 @@
 {
  "area": "mall23",
+ "cinema": true,
  "sun": {
   "dir": [
    0.35313,

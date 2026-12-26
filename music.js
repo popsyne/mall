@@ -16,7 +16,7 @@ export class Music{
   const e=c.createBuffer(2,Math.ceil(c.sampleRate*2.4),c.sampleRate); for(let k=0;k<2;k++){ const q=e.getChannelData(k); let m=0; for(let j=0;j<q.length;j++){ const t=j/q.length,late=j>c.sampleRate*.035?1:0; m+=(.45-.33*t)*(Math.random()*2-1-m); q[j]=late*m*Math.exp(-5.5*t)*(1-t); } } v.buffer=e;
   n.connect(hp).connect(g); g.connect(dry).connect(lp); g.connect(v).connect(wet).connect(lp); (p?lp.connect(p):lp).connect(sw).connect(out); n.start(0,i.from); }
  // where the visitor stands and looks; soft, whatever happens
- hear(x,y,z,yaw){ if(!this.map)return; const t=this.c.currentTime; if(t-this.t<.08)return; const first=this.t<0; this.t=t; const w=this.map.at(x,y,z); if(!w)return; const s=this.is=mix(...w),q=first?.8:.35; this.g.gain.setTargetAtTime(s.gain,t,q); this.lp.frequency.setTargetAtTime(s.cut,t,q); this.dry.gain.setTargetAtTime(s.dry,t,q);
+ hear(x,y,z,yaw){ if(!this.map)return; const t=this.c.currentTime; if(t-this.t<.08)return; const first=this.t<0; this.t=t; let w=this.map.at(x,y,z); if(!w){ if(this.quiet===undefined||!this.w)return; w=this.w; } this.w=w; const s=this.is=mix(...w),q=first?.8:.35; if(this.quiet!==undefined)s.gain*=this.quiet;   /* quiet: a place the music does not reach, 0..1 */ this.g.gain.setTargetAtTime(s.gain,t,q); this.lp.frequency.setTargetAtTime(s.cut,t,q); this.dry.gain.setTargetAtTime(s.dry,t,q);
   const a=this.map.src[0]-x,b=this.map.src[2]-z,h=Math.hypot(a,b); this.p?.pan.setTargetAtTime(h<.1?0:(a*Math.cos(yaw)-b*Math.sin(yaw))/h*.65*Math.min(1,h/18),t,.12); }   // right under it the sound comes from everywhere
  mute(){ this.on=!this.on; this.sw?.gain.setTargetAtTime(this.on?1:0,this.c.currentTime,.12); return this.on; }
 }
