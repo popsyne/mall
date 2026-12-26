@@ -62,13 +62,15 @@ void main(){ vec4 r0=row(0),r1=row(1),r2=row(2),r3=row(3); int fl=int(r1.w+.5); 
 #ifdef DEPTH
  if((fl&8)==8) discard; o=vec4(1.); return;
 #endif
- vec3 c=t.rgb*r0.rgb;
+ if((fl&32)==32&&!gl_FrontFacing) discard;   // shows only its front
+ vec3 c=t.rgb*r0.rgb; if((fl&4)==0) c+=row(4).rgb;   // low-contrast pictures come stretched
 #ifdef LIT
  vec3 L=texture(sheets,vec3(vU2,r3.w)).rgb*lightMax;
 #else
  vec3 L=vL*lightMax;
 #endif
- vec3 V=cameraPosition-vP; float d=length(V); V/=d; vec3 N=normalize(vN); if(dot(N,V)<0.) N=-N; float nv=clamp(dot(N,V),0.,1.);
+ vec3 V=cameraPosition-vP; float d=length(V); V/=d; vec3 N=normalize(vN); if(dot(N,V)<0.) N=-N; float nv=clamp(dot(N,V),0.,1.); vec3 dN=fwidth(vN); nv=mix(nv,max(nv,.35),clamp(length(dN)*12.,0.,1.));   // no bright rim round curved things
+
 #ifdef SUN
  float sc=dot(N,sunD); if(sc>.001){ vec3 q=(sunM*vec4(vP+N*.022+sunD*.012,1.)).xyz; vec2 b=abs(q.xy-.5); if(max(b.x,b.y)<.4995) L+=sunC*sc*sunny(sunT,q); else { q=(sunW*vec4(vP+N*.06+sunD*.04,1.)).xyz; b=abs(q.xy-.5); if(max(b.x,b.y)<.4995) L+=sunC*sc*sunny(sunB,q); } }
 #endif
