@@ -37,7 +37,7 @@ void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; vN=normal; int id=i
  vL=dec(color.rgb);
 #endif
  gl_Position=projectionMatrix*viewMatrix*p; }`;
-const FRAG=`precision highp float; precision highp int; precision highp sampler2DArray;
+export const FRAG=`precision highp float; precision highp int; precision highp sampler2DArray;
 uniform sampler2D table; uniform sampler2DArray pics,sheets; uniform vec3 cameraPosition; uniform float lightMax,reflect_,occMin; uniform vec4 mist; uniform vec3 g0; uniform int only; uniform sampler2D iceT,iceR; uniform mat4 iceM; uniform vec4 iceB; uniform vec2 iceY;
 flat in int vId; in vec3 vP; in vec3 vN; out vec4 o;
 #ifdef TEX
