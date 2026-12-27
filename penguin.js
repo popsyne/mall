@@ -24,6 +24,6 @@ export class Penguin{
  step(dt,ice){ let hit=0; const P=PENG; if(this.moving)for(let t=dt;t>1e-6;t-=.008){ const h=Math.min(t,.008),s=this.speed(),l=s?Math.max(0,1-(P.drag+P.air*s*s)*h/s):0; this.vx*=l; this.vz*=l; this.w*=Math.exp(-P.spinDrag*h); this.w=Math.abs(this.w)<.03&&!l?0:this.w; this.x+=this.vx*h; this.z+=this.vz*h; this.yaw+=this.w*h; hit=Math.max(hit,this.edge()); this.trail(ice); }
   this.t+=dt; this.wob*=Math.exp(-dt*1.3); if(this.wob<.004)this.wob=0; this.place(); return hit; }
  trail(ice){ const c=Math.cos(this.yaw),s=Math.sin(this.yaw),n=[-1,1].map(k=>[this.x+k*PENG.gauge*c,this.z-k*PENG.gauge*s]); if(this.marks)n.forEach((q,i)=>{ const o=this.marks[i]; if(Math.hypot(q[0]-o[0],q[1]-o[1])<.02){n[i]=o;return;} ice.line(...o,...q,PENG.runner,.95); }); this.marks=n; }
- // where it stands; after a bump it wobbles like a skittle
- place(){ this.group.position.set(this.x,this.k.y,this.z); const a=this.wob*PENG.tilt*Math.sin(this.t*11); this.tip.rotation.set(a*Math.cos(this.wa),this.yaw,-a*Math.sin(this.wa)); }
+ // where it stands; after a bump it wobbles like a skittle, on the edge of its feet (half .152 x .162 m), so they do not dip into the ice. The shadow does not tilt
+ place(){ this.group.position.set(this.x,this.k.y,this.z); const a=this.wob*PENG.tilt*Math.sin(this.t*11); const x=a*Math.cos(this.wa),z=-a*Math.sin(this.wa); this.tip.rotation.set(x,this.yaw,z); this.tip.position.y=.152*Math.abs(Math.sin(z))*Math.cos(x)+.162*Math.abs(Math.sin(x)); }
 }
