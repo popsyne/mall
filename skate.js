@@ -7,9 +7,10 @@ export class Skate{
  reset(){ this.vx=0;this.vz=0;this.h=0;this.vh=0;this.phase=0;this.leanNow=0;this.swayNow=0;this.pushing=0;this.braking=0; }
  speed(){ return Math.hypot(this.vx,this.vz); }
  inside(x,z,m=0){ return ((x-this.r.x)/(this.r.a+m))**2+((z-this.r.z)/(this.r.b+m))**2<1; }
- nearGate(x,z,d){ return Math.hypot(x-this.r.gate[0],z-this.r.gate[1])<d; }
- // place just inside the gate and the direction to the middle
- entry(){ const g=this.r.gate,nx=this.r.x-g[0],nz=this.r.z-g[1],l=Math.hypot(nx,nz); return {x:g[0]+nx/l*1.6,z:g[1]+nz/l*1.6,yaw:Math.atan2(-nx,-nz)}; }
+ // the ways onto the ice: rink.gates = [{at:[x,z], out:[x,z] where one stands in front of it}]. gate(): the nearest one within d metres, or null
+ gate(x,z,d=99){ const G=this.r.gates??=[{at:this.r.gate,out:[this.r.gate[0]-1.5,this.r.gate[1]]}]; let o=null; for(const g of G){ const l=Math.hypot(x-g.at[0],z-g.at[1]); if(l<d){d=l;o=g;} } return o; }
+ // place just inside a gate and the direction to the middle
+ entry(q=this.gate(this.r.x,this.r.z)){ const g=q.at,nx=this.r.x-g[0],nz=this.r.z-g[1],l=Math.hypot(nx,nz); return {x:g[0]+nx/l*1.6,z:g[1]+nz/l*1.6,yaw:Math.atan2(-nx,-nz)}; }
  jump(){ if(this.h>0||this.vh)return false; this.vh=TUNE.jump; return true; }
  // i: {f:-1..1, t:-1..1 (right +), run}. p {x,z} is moved. returns what happened: {turn: add to yaw, bump: strength, stroke: true at each push, land}
  step(p,yaw,i,dt){ const T=TUNE,o={turn:0,bump:0,stroke:false,land:false}; let s=this.speed(),lat=0; const hx=-Math.sin(yaw),hz=-Math.cos(yaw),ground=this.h<=0&&!this.vh; this.pushing=0;this.braking=0;
