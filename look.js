@@ -22,7 +22,7 @@ vec3 dec(vec3 a){return mix(a/12.92,pow((a+.055)/1.055,vec3(2.4)),step(.04045,a)
 void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; vN=normal; int id=int(_id+.5); vId=id%16384; vW=0.;
 #if !defined(DEPTH)&&!defined(HID)
  // the wall that goes up: everything north of gateS inside the box moves by gate.y; the floor stays. What hangs between moved and unmoved corners is not drawn
- if(gate.x>0.&&p.z<gateS&&p.z>gateA.z&&p.x>gateA.x&&p.x<gateB.x&&p.y>-.03&&p.y<gateB.y&&!(p.y<.02&&normal.y>.9)){ vW=1.; p.y+=gate.y; vP=p.xyz; }
+ if(gate.x>0.&&p.z<gateS&&p.z>gateA.z&&p.x>gateA.x&&p.x<gateB.x&&p.y>-.03&&p.y<gateB.y&&!(p.y<.02&&normal.y>.9)&&!(normal.y<-.9&&p.y>gateB.y-.12)&&!(abs(normal.x)>.9&&(p.x<gateA.x+.26||p.x>gateB.x-.24))){ vW=1.;   /* floor, ceiling and side walls stay */ p.y+=gate.y; vP=p.xyz; }
 #endif
 #ifndef DEPTH
  // surfaces in one plane (s38_layers.py): the upper one moves a little towards the eye, which does not change where it is seen; one rank per side of the surface; farther away the depth is coarser, so it moves more
@@ -63,11 +63,14 @@ void main(){ vec4 r0=row(0),r1=row(1),r2=row(2),r3=row(3); int fl=int(r1.w+.5); 
  // gate: x 1 = the hidden section is there, y how far its wall has gone up, z how dark it is in front of it, w how deep its own lights are on (metres). Box gateA gateB = the piece of the building that it draws itself
  if(gate.x>0.){ bool q=all(greaterThan(vP,gateA))&&all(lessThan(vP,gateB));
 #ifdef HID
-  if(vP.z>gateA.z+gateIn&&!q) discard; if(vP.z<gateS&&vP.z>gateS-1.6&&vP.y>gate.y+.02&&vP.y<gateB.y&&vP.x>gateA.x+.27&&vP.x<gateB.x-.25) discard; if(vP.z<gateS) dk=.012+.988*clamp((gate.w+vP.z-gateS)/4.,0.,1.); else
+  if(vP.z>gateA.z+gateIn&&!q) discard;
+  if(q&&gate.w<=0.&&(vP.z>gateS||vP.y<.02&&vP.z>gateS-.378)) discard;   // before the signs burn the hall shows its own floor, walls and ceiling here: the ones of the cinema carry the light of the signs
+  if(vP.z<gateS&&vP.z>gateS-.66&&vP.x>gateA.x+.2275&&vP.x<gateB.x-.2165&&(vP.y<gateB.y-.075?vP.y>gate.y+(vP.y>4.&&vP.z>gateS-.24?-.35:.02):gate.y>0.&&vP.z<gateS-.03)) discard;   // what stands where the wall still is (the letters, which stand out, a little later); above it the slot in the ceiling (cinwall.js)
+  if(vP.z<gateS){ dk=.012+.988*clamp((gate.w+vP.z-gateS)/4.,0.,1.); { bool fl_=vP.y<.02||vP.y>gateB.y-.075; if(fl_||vP.x<gateA.x+.2275||vP.x>gateB.x-.2165) dk=max(dk,(gate.w>0.?1.:fl_?.5:mix(mix(.50,.27,smoothstep(.5,3.4,vP.y)),.93,smoothstep(4.,6.2,vP.y)))*(1.-smoothstep(.45,fl_?1.3:.69,gateS-vP.z))*(1.-gate.z*(1.-smoothstep(5.,19.,length(vP.xz-vec2((gateA.x+gateB.x)*.5,gateS)))))); } }   /* floor, ceiling and side walls before the wall keep the light of the hall */ else
 #else
-  if(vW>.5?vW<.999||vP.y>gateB.y-.06:vW>.001||q&&vP.z>gateS) discard; if(q&&vP.z<=gateS&&vW<.5||vW<.5&&vP.z<gateA.z+gateIn-.03&&vP.z>gateC.y&&vP.x>gateC.x&&vP.x<gateC.z&&vP.y>-.1&&vP.y<gateC.w) discard;   // gateC: the room the section takes up; what the outside model has there goes
+  if(vW>.5?vW<.999||vP.y>gateB.y+.38||gate.y>0.&&(vP.z<gateS-.64||vP.y<gate.y+.05):vW>.001||q&&vP.z>gateS&&gate.w>0.||gate.y>0.&&vP.z<gateS-.03&&vP.z>gateS-.68&&vP.y>gateB.y-.08&&vP.y<gateB.y+.43&&vP.x>gateA.x+.2275&&vP.x<gateB.x-.2165) discard;   /* the wall runs up into the slot; its back is in cinwall.js */ if(vW>.5&&vP.y>gateB.y-.08) dk*=1.-.97*smoothstep(-.08,.02,vP.y-gateB.y);   /* dark in the slot */ if(q&&vP.z<=gateS&&vW<.5&&!(gate.w<=0.&&vP.y<.02&&vP.z>gateS-.378)||vW<.5&&vP.z<gateA.z+gateIn-.03&&vP.z>gateC.y&&vP.x>gateC.x&&vP.x<gateC.z&&vP.y>-.1&&vP.y<gateC.w) discard;   // gateC: the room the section takes up; what the outside model has there goes
 #endif
-  if(vP.y>-1.) dk*=1.-gate.z*(1.-smoothstep(5.,19.,length(vP.xz-vec2((gateA.x+gateB.x)*.5,gateS))));
+  if(vP.y>-1.) dk*=1.-gate.z*(1.-clamp(gate.w/6.,0.,1.)*exp(-.45*max(vP.z-gateS,0.)))*(1.-smoothstep(5.,19.,length(vP.xz-vec2((gateA.x+gateB.x)*.5,gateS))));   /* the signs light the floor before them: no line where the two lights meet */
  }
 #endif
 #ifdef TEX
