@@ -36,7 +36,7 @@ export class Ice{
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-(y+.004)).applyMatrix4(v.matrixWorldInverse),c=new THREE.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),e=v.projectionMatrix.elements,q=new THREE.Vector4((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14]); c.multiplyScalar(2/c.dot(q)); e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;
   const X0=Math.max(0,Math.floor((f[0]*.5+.5)*w)-24),Y0=Math.max(0,Math.floor((f[1]*.5+.5)*h)-24),X1=Math.min(w,Math.ceil((f[2]*.5+.5)*w)+24),Y1=Math.min(h,Math.ceil((f[3]*.5+.5)*h)+24),a0=X0/w*2-1,a1=X1/w*2-1,b0=Y0/h*2-1,b1=Y1/h*2-1; this.m.viewport.set(X0,Y0,X1-X0,Y1-Y0); this.m.scissor.copy(this.m.viewport); this.m.scissorTest=true;   /* only this part */
   v.projectionMatrix.premultiply(new THREE.Matrix4().set(2/(a1-a0),0,0,-(a0+a1)/(a1-a0),0,2/(b1-b0),0,-(b0+b1)/(b1-b0),0,0,1,0,0,0,0,1)); v.layers.mask=5; v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
-  const on=u.iceY.value.y,R=this.R,t=R.getRenderTarget(); u.iceY.value.y=0; R.setRenderTarget(this.m); R.clear(); this.swap?.(true); R.render(scene,v); this.swap?.(false); R.setRenderTarget(t); u.iceY.value.y=on; u.iceR.value=this.m.texture; this.shown=true; return true; }
+  const on=u.iceY.value.y,R=this.R,t=R.getRenderTarget(); u.iceY.value.y=0; R.setRenderTarget(this.m); R.clear(); this.swap?.(true); this.draw?this.draw(v):R.render(scene,v); this.swap?.(false); R.setRenderTarget(t); u.iceY.value.y=on; u.iceR.value=this.m.texture; this.shown=true; return true; }
 }
 // the two blades: remembers where they were and scratches on from there. phase and pushing come from skate.js
 export class Trails{

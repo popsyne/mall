@@ -11,6 +11,8 @@ export class Skate{
  gate(x,z,d=99){ const G=this.r.gates??=[{at:this.r.gate,out:[this.r.gate[0]-1.5,this.r.gate[1]]}]; let o=null; for(const g of G){ const l=Math.hypot(x-g.at[0],z-g.at[1]); if(l<d){d=l;o=g;} } return o; }
  // place just inside a gate and the direction to the middle
  entry(q=this.gate(this.r.x,this.r.z)){ const g=q.at,nx=this.r.x-g[0],nz=this.r.z-g[1],l=Math.hypot(nx,nz); return {x:g[0]+nx/l*1.6,z:g[1]+nz/l*1.6,yaw:Math.atan2(-nx,-nz)}; }
+ // the Stop button of the phone version: brakes wherever one looks
+ halt(dt){ if(this.h>0||this.vh)return; const s=this.speed(),l=s>.05?Math.max(0,1-TUNE.brake*dt/s):0; this.vx*=l; this.vz*=l; this.braking=Math.min(1,s/3); }
  jump(){ if(this.h>0||this.vh)return false; this.vh=TUNE.jump; return true; }
  // i: {f:-1..1, t:-1..1 (right +), run}. p {x,z} is moved. returns what happened: {turn: add to yaw, bump: strength, stroke: true at each push, land}
  step(p,yaw,i,dt){ const T=TUNE,o={turn:0,bump:0,stroke:false,land:false}; let s=this.speed(),lat=0; const hx=-Math.sin(yaw),hz=-Math.cos(yaw),ground=this.h<=0&&!this.vh; this.pushing=0;this.braking=0;
