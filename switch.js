@@ -8,7 +8,7 @@ export function place(walk,o){ const {THREE}=o,g=new THREE.Group(),c=walk.common
  g.position.copy(at); g.rotation.y=-Math.PI/2; g.traverse(m=>{m.layers.enable(1);}); o.scene.add(g);
  const click=()=>{ const s=walk.sound; s.click?.(); };
  async function flip(){ if(on||busy)return; busy=on=true; click(); try{ await o.open(); }catch(e){ on=false; click(); walk.errors.push('switch: '+e); } busy=false; }
- walk.spots.push(()=>{ if(on||busy)return null; const [x,y,z,a,p]=walk.at(); v.set(at.x-x,at.y-y-1.62,at.z-z); const d=v.length(); if(d>PLACE.reach)return null; return (-Math.sin(a)*Math.cos(p)*v.x+Math.sin(p)*v.y-Math.cos(a)*Math.cos(p)*v.z)/d>.72?['E  flip the old switch',flip,true]:null; });
+ walk.spots.push(()=>{ if(on||busy)return null; const [x,y,z,a,p]=walk.at(); v.set(at.x-x,at.y-y-1.62,at.z-z); const d=v.length(); if(d>PLACE.reach||v.x<.05)return null; /* only in front of its wall (west of it), not through it from the rooms behind */ return (-Math.sin(a)*Math.cos(p)*v.x+Math.sin(p)*v.y-Math.cos(a)*Math.cos(p)*v.z)/d>.72?['E  flip the old switch',flip,true]:null; });
  // every picture: the lever moves, it darkens with the lights in front, and far away it is not drawn
  return walk.switch={at,flip,group:g,get on(){return on;},tick(dt,P){ const d=Math.hypot(P.x-at.x,P.y-at.y,P.z-at.z); g.visible=d<30; if(!g.visible)return; if(d<PLACE.warm&&!warm&&!on){ warm=true; o.warm(); } turn+=((on?1:0)-turn)*Math.min(1,dt*28); lever.rotation.x=.5-turn; const q=c.gate.value,k=q.x>0?1-q.z*.9:1; for(const m of mats)m.color.setScalar(k); }};
 }
